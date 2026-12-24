@@ -70,10 +70,11 @@ public class ThemeUtils {
     private Resources overlayRes;
 
     public ThemeUtils(Context context) {
-        mContext = context;
+        final Context appContext = context.getApplicationContext();
+        mContext = appContext != null ? appContext : context;
         mOverlayManager = IOverlayManager.Stub
                 .asInterface(ServiceManager.getService(Context.OVERLAY_SERVICE));
-        pm = context.getPackageManager();
+        pm = mContext.getPackageManager();
     }
 
     public void setOverlayEnabled(String category, String packageName) {
