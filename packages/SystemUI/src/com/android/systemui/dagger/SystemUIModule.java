@@ -20,6 +20,7 @@ import android.app.INotificationManager;
 import android.app.Service;
 import android.app.backup.BackupManager;
 import android.content.Context;
+import android.media.AudioManager;
 import android.service.dreams.IDreamManager;
 import android.view.Display;
 
@@ -512,8 +513,9 @@ public abstract class SystemUIModule {
     @SysUISingleton
     static AmbientIndicationInteractor provideAmbientIndicationInteractor(
             AmbientIndicationRepository repository,
-            KeyguardInteractor keyguardInteractor) {
-        return new AmbientIndicationInteractor(repository, keyguardInteractor);
+            KeyguardInteractor keyguardInteractor,
+            AudioManager audioManager) {
+        return new AmbientIndicationInteractor(repository, keyguardInteractor, audioManager);
     }
 
     @Binds
