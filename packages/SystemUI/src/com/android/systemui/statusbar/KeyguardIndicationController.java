@@ -149,6 +149,10 @@ import java.util.function.Consumer;
 
 import javax.inject.Inject;
 
+import kotlinx.coroutines.flow.MutableStateFlow;
+import kotlinx.coroutines.flow.StateFlow;
+import kotlinx.coroutines.flow.StateFlowKt;
+
 /**
  * Controls the indications and error messages shown on the Keyguard
  * <p>
@@ -242,6 +246,8 @@ public class KeyguardIndicationController {
     private boolean mEnableBatteryDefender;
     private boolean mBatteryDead;
     private boolean mIncompatibleCharger;
+    private final MutableStateFlow<String> mPowerIndicationFlow =
+            StateFlowKt.MutableStateFlow("");
     private float mChargingWattage;
     private int mBatteryLevel = -1;
     private boolean mBatteryPresent = true;
@@ -574,6 +580,15 @@ public class KeyguardIndicationController {
         return computePowerChargingStringIndication();
     }
 
+    /** The power indication shown on the lock screen, empty when there is none. */
+    public StateFlow<String> getPowerIndicationFlow() {
+        return mPowerIndicationFlow;
+    }
+
+    private boolean shouldShowPowerIndication() {
+        return mBatteryPresent && (mPowerPluggedIn || mEnableBatteryDefender);
+    }
+
     private void handleAlignStateChanged(int alignState) {
         String alignmentIndication = "";
         if (alignState == DockManager.ALIGN_STATE_POOR) {
@@ -739,7 +754,7 @@ public class KeyguardIndicationController {
     }
 
     private void updateLockScreenBatteryMsg(boolean animate) {
-        if (mBatteryPresent && (mPowerPluggedIn || mEnableBatteryDefender)) {
+        if (shouldShowPowerIndication()) {
             String powerIndication = computePowerIndication();
             if (DEBUG_CHARGING_SPEED) {
                 powerIndication += ",  " + (mChargingWattage / mCurrentDivider) + " mW";
@@ -1669,6 +1684,8 @@ public class KeyguardIndicationController {
             }
 
             updateBatteryInfoPolling();
+            mPowerIndicationFlow.setValue(
+                    shouldShowPowerIndication() ? computePowerIndication() : "");
 
             mKeyguardLogger.logRefreshBatteryInfo(isChargingOrFull, mPowerPluggedIn, mBatteryLevel,
                     mBatteryDefender);
